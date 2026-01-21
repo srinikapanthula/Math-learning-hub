@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - Math Learning Hub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <h1>Student Dashboard</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="practice.html">Practice</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="schedule.html">Schedule</a>
+    <a href="resources.html">Resources</a>
+  </nav>
+</header>
+
+<section id="dashboardSection"></section>
+
+<script>
+const subjects = {
+  alg:"Algebra",
+  tri:"Trigonometry",
+  geo:"Geometry",
+  cal:"Calculus"
+};
+
+const levels = ["easy","medium","hard"];
+const levelNames = {
+  easy:"Beginner",
+  medium:"Intermediate",
+  hard:"Advanced"
+};
+
+const totalQuestions = {
+  alg:{easy:5,medium:5,hard:5},
+  tri:{easy:5,medium:5,hard:5},
+  geo:{easy:5,medium:5,hard:5},
+  cal:{easy:5,medium:5,hard:5}
+};
+
+function getProgress(){
+  return JSON.parse(localStorage.getItem("mathProgress")) || {
+    alg:{easy:0,medium:0,hard:0},
+    tri:{easy:0,medium:0,hard:0},
+    geo:{easy:0,medium:0,hard:0},
+    cal:{easy:0,medium:0,hard:0}
+  };
+}
+
+/* ---------- CREATE PROGRESS BAR ---------- */
+function createProgressBar(percent, level){
+  const container = document.createElement("div");
+  container.className = "progress-bar-container";
+
+  const bar = document.createElement("div");
+  bar.className = "progress-bar " + level; 
+  bar.style.width = percent + "%";
+  bar.innerText = percent + "%";
+
+  container.appendChild(bar);
+  return container;
+}
+
+/* ---------- LOAD DASHBOARD ---------- */
+function loadDashboard(){
+  const dash = document.getElementById("dashboardSection");
+  dash.innerHTML = "";
+  const prog = getProgress();
+
+  for(const subj in subjects){
+    const card = document.createElement("div");
+    card.className = "subject";
+
+    const title = document.createElement("h2");
+    title.innerText = subjects[subj];
+    card.appendChild(title);
+
+    let subjCorrect = 0;
+    let subjTotal = 0;
+
+    levels.forEach(level=>{
+      const correct = prog[subj][level];
+      const total = totalQuestions[subj][level];
+      const percent = Math.round((correct / total) * 100);
+
+      subjCorrect += correct;
+      subjTotal += total;
+
+      const row = document.createElement("div");
+      row.className = "level";
+      row.innerText = `${levelNames[level]}: ${correct}/${total}`;
+
+      row.appendChild(createProgressBar(percent, level));
+      card.appendChild(row);
+    });
+
+    const overallPercent = Math.round((subjCorrect / subjTotal) * 100);
+    const overall = document.createElement("div");
+    overall.className = "level";
+    overall.innerText = "Overall Progress";
+
+    overall.appendChild(createProgressBar(overallPercent, "easy"));
+    card.appendChild(overall);
+
+    dash.appendChild(card);
+  }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
